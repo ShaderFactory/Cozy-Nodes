@@ -485,6 +485,14 @@ game code defines it without a paired Editor node.
 </details>
 
 <details>
+<summary>Quit Application Node</summary>
+
+Closes the game and ends the graph. In the Unity Editor, where
+`Application.Quit` is ignored, it stops Play Mode instead.
+
+</details>
+
+<details>
 <summary>If Then Continue Node</summary>
 
 Runs **True** or **False** depending on **Condition**, then continues through
@@ -513,6 +521,21 @@ active loop immediately through Exit. A negative Step counts down, while a Step
 of zero reports a graph error.
 
 </details>
+
+## Generated files
+
+Graph Toolkit only lists node types that have a compiled editor class, so Cozy
+Nodes generates a small adapter (and, when needed, a stylesheet) for every
+`CozyNode` in `Assets/CozyNodes.Generated`. The folder is rebuilt automatically
+whenever scripts change; never edit it by hand.
+
+It is not meant to be versioned. Cozy Nodes writes a `.gitignore` inside the
+folder that ignores everything except itself, so Git users need no setup. With
+another version control system, ignore `Assets/CozyNodes.Generated/Editor`
+yourself.
+
+In a fresh clone the graphs are imported before the adapters exist; once they
+are generated and compiled, Unity reimports every `.cozygraph` automatically.
 
 ## Development status
 

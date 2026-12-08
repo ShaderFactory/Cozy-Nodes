@@ -10,11 +10,15 @@ namespace ShaderFactory.CozyNodes.Editor
 {
     // Increment this version whenever imported runtime data changes. Unity will then
     // rebuild existing .cozygraph assets instead of running stale runtime data.
-    [ScriptedImporter(43, CozyGraph.AssetExtension)]
+    [ScriptedImporter(44, CozyGraph.AssetExtension)]
     public class CozyGraphImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
         {
+            // Nodes are loaded through generated adapter classes. Reimport when
+            // they change, e.g. after the first generation in a fresh clone.
+            ctx.DependsOnCustomDependency(CozyNodeAdapterGenerator.AdaptersDependencyName);
+
             RuntimeCozyGraph rootRuntimeGraph = ScriptableObject.CreateInstance<RuntimeCozyGraph>();
             CozyGraph rootEditorGraph = GraphDatabase.LoadGraphForImporter<CozyGraph>(ctx.assetPath);
             if (rootEditorGraph == null)

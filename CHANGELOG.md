@@ -4,6 +4,25 @@ All notable changes to Cozy Nodes are documented here. The package follows
 [Semantic Versioning](https://semver.org): a major version for breaking changes,
 a minor version for new features, a patch version for fixes.
 
+## [2.3.0] - 2026-11-12
+
+### Added
+- **Quit Application** (Application): closes the game; in the Editor it stops
+  Play Mode.
+
+## [2.2.0] - 2026-11-12
+
+### Changed
+- The generated folder (`Assets/CozyNodes.Generated`) is no longer meant to be
+  versioned: Cozy Nodes writes a `.gitignore` inside it that ignores everything
+  except itself. Projects that already committed it can remove it from Git with
+  `git rm -r --cached Assets/CozyNodes.Generated/Editor Assets/CozyNodes.Generated/Editor.meta`.
+
+### Fixed
+- Graphs are reimported automatically once the generated adapters change,
+  including the first generation in a fresh clone (previously graphs imported
+  before the adapters existed stayed broken until reimported by hand).
+
 ## [2.1.0] - 2026-11-12
 
 ### Added

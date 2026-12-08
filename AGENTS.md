@@ -55,6 +55,38 @@ independent from any one game while making custom game nodes straightforward to 
   `Editor/Generation`, graph import in `Editor/Graph`, and node/runtime code in
   `Runtime/CustomNodes` and `Runtime`.
 
+## Product decisions and direction
+
+- The package should support many kinds of game flow, including dialogue, UI,
+  quests and scene orchestration, without knowing a particular game's inventory,
+  save system or other game-specific classes. Game code can depend on Cozy Nodes
+  and integrate through its public API, events or game-authored nodes.
+- Node authoring should feel approachable: users define nodes in C# with a
+  `CozyNode` subclass and attributes, while Graph Toolkit supplies the native
+  graph interface and node menu. Reflection and generated adapters already exist
+  to support this; their presence alone is not a problem. Avoid extra layers or
+  per-node exceptions when the existing shared mechanism is sufficient.
+- A value node need not have execution ports. Flow ports control actions and
+  branching; data is resolved when requested. Reusing one value output in
+  multiple places is a valid graph pattern, not automatically a cycle.
+- Blackboard declarations belong to the graph authoring model; mutable values
+  belong to the active runtime scope. Avoid changing the graph asset merely to
+  update a value during play. See the README for sessions and subgraphs.
+- A disconnected flow output may end naturally; users should not need to add an
+  End node or see a warning just to finish a simple graph. Preserve meaningful
+  errors for genuinely invalid connections.
+- Readability of the graph matters: intuitive categories, readable node titles,
+  appropriate text areas and clear errors are desirable. Use supported Toolkit
+  presentation APIs and keep appearance concerns separate from execution.
+- Ideas discussed for later include save-data integration, more floating-point
+  utilities, and carrying values with signals or events. These are directions,
+  not promises or a fixed implementation plan. Check current APIs and discuss
+  semantics and tradeoffs before adding them; do not assume they are missing or
+  already supported based solely on an old chat.
+- The user appreciates being told honestly when a request requires a larger
+  design change, when a previous assumption was wrong, and what was actually
+  verified. Do not claim a feature is tested just because it compiles.
+
 ## Handoff: 2.3.0
 
 - Version 2.3.0 was committed as `de0422f` and pushed to `main`. No GitHub

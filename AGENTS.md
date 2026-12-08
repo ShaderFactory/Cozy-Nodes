@@ -36,3 +36,38 @@ independent from any one game while making custom game nodes straightforward to 
 
 - When adding a core node, build the smallest graph that proves its behavior.
 - Check Unity Console output after the graph is imported and after entering Play mode.
+
+## Working context
+
+- This is a standalone Unity package, not a Quiet Falls-specific system. Keep it
+  reusable and do not modify the game project just to develop the package unless
+  the user asks for integration.
+- Use the documented public Graph Toolkit extension points; do not modify or fork
+  Graph Toolkit. The package requires Unity 6000.6.1f1 or later.
+- Prefer authoring core nodes through the same public `CozyNode` API available to
+  package users. The generated editor adapters are part of that existing bridge;
+  avoid adding node-specific workarounds or unnecessary adapter layers.
+- `README.md` documents installation, public usage, nodes and generated files.
+  `CHANGELOG.md` records version history. Check the current code and Git status
+  before relying on older conversation notes.
+- `Assets/CozyNodes.Generated` belongs to the consuming Unity project and is
+  regenerated. Do not edit generated files by hand. Adapter generation lives in
+  `Editor/Generation`, graph import in `Editor/Graph`, and node/runtime code in
+  `Runtime/CustomNodes` and `Runtime`.
+
+## Handoff: 2.3.0
+
+- Version 2.3.0 was committed as `de0422f` and pushed to `main`. No GitHub
+  release or tag was created as part of that push. Verify current Git state
+  before making further assumptions.
+- The update adds Quit Application and changes generated adapter handling:
+  generated files are ignored by Git, and graphs depend on an adapter hash so
+  they can be reimported when adapters change. See the changelog and code for
+  details.
+- These changes have not yet been verified in Unity in this handoff. Test Quit
+  Application in Play Mode and a build, and check graph imports and Console
+  output after adapter generation in a fresh project. Do not present these tests
+  as passed until they have actually run.
+- The user prefers simple, readable code, clear comments, candid explanations,
+  and no extra complexity just to make a feature work. Explain material design
+  tradeoffs before introducing a broader abstraction.

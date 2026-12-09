@@ -241,6 +241,16 @@ namespace ShaderFactory.CozyNodes.Editor
             return runtimeNode;
         }
 
+        /// <summary>
+        /// Whether an input is an execution-flow port. Several flow wires may
+        /// end on one, so separate branches can rejoin.
+        /// </summary>
+        internal bool IsFlowInputPort(string portName)
+        {
+            CozyNodeDefinition definition = GetDefinition();
+            return definition != null && definition.FlowInputs.Contains(portName);
+        }
+
         private CozyNodeDefinition GetDefinition()
         {
             return CozyNodeReflection.GetDefinition(ResolveCustomContextType());

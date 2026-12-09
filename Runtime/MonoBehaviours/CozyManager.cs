@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ShaderFactory.CozyNodes.Runtime
@@ -13,6 +14,13 @@ namespace ShaderFactory.CozyNodes.Runtime
     {
         [SerializeField] private RuntimeCozyGraph RuntimeGraph;
 
+        /// <summary>
+        /// Blackboard values this manager sets for its own session, edited in
+        /// the Inspector. They are applied before the graph starts.
+        /// </summary>
+        [SerializeField] internal List<CozyVariableOverride> VariableOverrides =
+            new List<CozyVariableOverride>();
+
         /// <summary>The graph asset this Unity host runs.</summary>
         public RuntimeCozyGraph Graph => RuntimeGraph;
 
@@ -22,17 +30,75 @@ namespace ShaderFactory.CozyNodes.Runtime
 
         internal static event Action<CozyManager, RuntimeCozyGraph, string> AnyFlowNodeExecuting;
 
+        /// <summary>
+        /// Raised for every flow wire any manager follows, with the Graph Toolkit
+        /// IDs of the wire's output and input ports. Editor visualization only.
+        /// </summary>
+        internal static event Action<CozyManager, RuntimeCozyGraph, string, string> AnyFlowWireFollowed;
+
+        /// <summary>
+        /// Raised when any manager's flow starts or stops waiting on a node.
+        /// Editor visualization only.
+        /// </summary>
+        internal static event Action<CozyManager, RuntimeCozyGraph, string, bool> AnyFlowNodeWaitingChanged;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticExecutionObservers()
         {
             AnyFlowNodeExecuting = null;
+            AnyFlowWireFollowed = null;
+            AnyFlowNodeWaitingChanged = null;
         }
 
         private void Awake()
         {
-            Session = new CozyGraphSession(RuntimeGraph);
+            Session = new CozyGraphSession(RuntimeGraph) { Owner = gameObject };
             Session.EventInvoked += HandleEventInvoked;
             Session.FlowNodeExecuting += HandleFlowNodeExecuting;
+            Session.FlowWireFollowed += HandleFlowWireFollowed;
+            Session.FlowNodeWaitingChanged += HandleFlowNodeWaitingChanged;
+            ApplyVariableOverrides();
+        }
+
+        /// <summary>
+        /// Writes this manager's Inspector values into its session's Blackboard,
+        /// replacing the graph defaults. Overrides for variables that no longer
+        /// exist in the graph are skipped; the Inspector offers to remove them.
+        /// </summary>
+        private void ApplyVariableOverrides()
+        {
+            if (RuntimeGraph == null)
+                return;
+
+            foreach (CozyVariableOverride variableOverride in VariableOverrides)
+            {
+                if (variableOverride == null ||
+                    !TryFindVariableDefinition(variableOverride.VariableID, out RuntimeCozyVariableDefinition definition))
+                    continue;
+
+                Type valueType = string.IsNullOrEmpty(definition.ValueTypeName)
+                    ? null
+                    : Type.GetType(definition.ValueTypeName);
+                object value = variableOverride.Value.GetValue(valueType);
+
+                if (!Session.TrySetBlackboardValue(definition.VariableID, value, out string errorMessage))
+                    Debug.LogWarning($"Could not apply the Inspector value of '{definition.Name}': {errorMessage}", this);
+            }
+        }
+
+        private bool TryFindVariableDefinition(string variableID, out RuntimeCozyVariableDefinition definition)
+        {
+            foreach (RuntimeCozyVariableDefinition candidate in RuntimeGraph.VariableDefinitions)
+            {
+                if (candidate != null && candidate.VariableID == variableID)
+                {
+                    definition = candidate;
+                    return true;
+                }
+            }
+
+            definition = null;
+            return false;
         }
 
         private void Start()
@@ -57,6 +123,8 @@ namespace ShaderFactory.CozyNodes.Runtime
 
             Session.EventInvoked -= HandleEventInvoked;
             Session.FlowNodeExecuting -= HandleFlowNodeExecuting;
+            Session.FlowWireFollowed -= HandleFlowWireFollowed;
+            Session.FlowNodeWaitingChanged -= HandleFlowNodeWaitingChanged;
             Session = null;
         }
 
@@ -131,6 +199,16 @@ namespace ShaderFactory.CozyNodes.Runtime
         {
             FlowNodeExecuting?.Invoke(graph, nodeID);
             AnyFlowNodeExecuting?.Invoke(this, graph, nodeID);
+        }
+
+        private void HandleFlowWireFollowed(RuntimeCozyGraph graph, string outputPortID, string inputPortID)
+        {
+            AnyFlowWireFollowed?.Invoke(this, graph, outputPortID, inputPortID);
+        }
+
+        private void HandleFlowNodeWaitingChanged(RuntimeCozyGraph graph, string nodeID, bool isWaiting)
+        {
+            AnyFlowNodeWaitingChanged?.Invoke(this, graph, nodeID, isWaiting);
         }
     }
 }

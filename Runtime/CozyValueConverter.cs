@@ -25,8 +25,17 @@ namespace ShaderFactory.CozyNodes.Runtime
             if (sourceType == typeof(int))
                 return destinationType == typeof(float) || destinationType == typeof(string);
 
-            if (sourceType == typeof(float) || sourceType == typeof(bool))
+            if (sourceType == typeof(float) || sourceType == typeof(bool) ||
+                sourceType == typeof(UnityEngine.Vector3))
                 return destinationType == typeof(string);
+
+            // A GameObject and its Transform name the same scene object, so
+            // either can be wired into a port expecting the other.
+            if (sourceType == typeof(UnityEngine.GameObject))
+                return destinationType == typeof(UnityEngine.Transform);
+
+            if (sourceType == typeof(UnityEngine.Transform))
+                return destinationType == typeof(UnityEngine.GameObject);
 
             return false;
         }
@@ -79,6 +88,27 @@ namespace ShaderFactory.CozyNodes.Runtime
             if (value is bool booleanValue && destinationType == typeof(string))
             {
                 convertedValue = booleanValue.ToString();
+                return true;
+            }
+
+            if (value is UnityEngine.Vector3 vectorValue && destinationType == typeof(string))
+            {
+                convertedValue = vectorValue.ToString();
+                return true;
+            }
+
+            if (value is UnityEngine.GameObject gameObjectValue &&
+                destinationType == typeof(UnityEngine.Transform))
+            {
+                // Unity's null check also covers a destroyed GameObject.
+                convertedValue = gameObjectValue != null ? gameObjectValue.transform : null;
+                return true;
+            }
+
+            if (value is UnityEngine.Transform transformValue &&
+                destinationType == typeof(UnityEngine.GameObject))
+            {
+                convertedValue = transformValue != null ? transformValue.gameObject : null;
                 return true;
             }
 

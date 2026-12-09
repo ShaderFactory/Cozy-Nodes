@@ -18,8 +18,9 @@ namespace ShaderFactory.CozyNodes.Runtime
     [CozyNodeMenu("Debug", "Print", Tooltip = "Writes Message to the Unity Console as a log, warning or error, then continues.")]
     [CozyNodeIcon("Packages/com.shaderfactory.cozynodes/Editor/Icons/Print.png")]
     [CozyNodeWidth(270)]
-    [CozyNodeColor(0.114f * 1.5f, 0.122f * 1.5f, 0.141f * 1.5f)]
-    [CozyNodeAccentColor(0.361f, 0.388f, 0.439f)]
+    // Debug nodes are red, like Console messages that need attention.
+    [CozyNodeColor(0.480f, 0.166f, 0.161f)]
+    [CozyNodeAccentColor(0.937f, 0.325f, 0.314f)]
     [CozyNodeHeaderTextColor(1f, 1f, 1f)]
     [FlowInput]
     [FlowOutput]

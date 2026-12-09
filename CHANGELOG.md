@@ -4,6 +4,44 @@ All notable changes to Cozy Nodes are documented here. The package follows
 [Semantic Versioning](https://semver.org): a major version for breaking changes,
 a minor version for new features, a patch version for fixes.
 
+## [2.4.0] - 2026-12-08
+
+### Added
+- While a graph runs in Play Mode with its window open, each flow wire now
+  animates as execution travels along it, alongside the existing node pulse.
+  Graphs are reimported automatically to record the wire information.
+- A node a flow is waiting on, such as Wait For Seconds, keeps animating until
+  the wait ends.
+- **GameObject**, **Transform** and **Vector3** variable and port types. A
+  GameObject connects directly to a Transform input and vice versa.
+- GameObject nodes: Set Active, Is Active, Is Valid, Get/Set Name, Get/Set
+  Tag, Compare Tag, Get/Set Layer, Find By Name, Find By Tag, Instantiate,
+  Destroy and Get Transform. They share a blue header and a GameObject icon.
+- Transform nodes: Get/Set Position, Get/Set Rotation, Get/Set Scale,
+  Translate, Rotate, Look At, Get Direction, Get/Set Parent, Get Child Count,
+  Get Child, Find Child and Get GameObject. They share a green header, after
+  the Transform type colour, and a Transform icon.
+- Vector3 nodes (Utilities > Vector3): Make, Split, Vector3 Math, Scale and
+  Distance. They share a gold header and an axes icon.
+- The **Graph Manager** (`CozyManager`) Inspector lists the graph's Blackboard
+  variables, and each can be given this manager's own value. This is how a
+  graph is pointed at scene objects. In Play Mode it also shows live values.
+- **Self** node (GameObject category): the GameObject and Transform the graph
+  runs on, set through the new `CozyGraphSession.Owner`.
+- Several flow wires can now connect to one flow input, so branches such as
+  the two sides of an If/Else can rejoin at the same node.
+- `CozyGraphSession.TryGetVariableID` finds a variable by name, for sessions
+  run without a GameObject.
+
+### Changed
+- Node headers now use a darker shade of their type colour: String nodes are
+  orange (with a shared String icon), Compare Boolean is purple, Float Math
+  and Integer Math use the Float and Integer colours, and Print is red.
+
+### Fixed
+- The node pulse during Play Mode never appeared, because Cozy looked up a
+  visualization context without ever creating one.
+
 ## [2.3.0] - 2026-11-12
 
 ### Added

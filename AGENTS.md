@@ -50,6 +50,8 @@ independent from any one game while making custom game nodes straightforward to 
 - `README.md` documents installation, public usage, nodes and generated files.
   `CHANGELOG.md` records version history. Check the current code and Git status
   before relying on older conversation notes.
+- `DEVELOPMENT_CONTEXT.md` preserves product decisions, earlier discussions,
+  open ideas, documentation discrepancies and the latest testing handoff.
 - `Assets/CozyNodes.Generated` belongs to the consuming Unity project and is
   regenerated. Do not edit generated files by hand. Adapter generation lives in
   `Editor/Generation`, graph import in `Editor/Graph`, and node/runtime code in

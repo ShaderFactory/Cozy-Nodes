@@ -160,8 +160,10 @@ namespace ShaderFactory.CozyNodes.Editor
 
             // A Cozy value input represents one value. Repeated values use an
             // InputList, which creates one port per element, rather than multiple
-            // competing wires into the same port.
-            if (inputPort.IsConnected)
+            // competing wires into the same port. Flow inputs are different:
+            // several branches may rejoin at one node, and each wire is stored
+            // on the output it starts from, so any number may end here.
+            if (inputPort.IsConnected && !IsFlowInputPort(inputPort))
             {
                 List<IPort> connectedPorts = new List<IPort>();
                 inputPort.GetConnectedPorts(connectedPorts);
@@ -216,6 +218,19 @@ namespace ShaderFactory.CozyNodes.Editor
         /// <summary>
         /// Check if the node should throw a warning if connecting a single output to multiple nodes is illegal.
         /// </summary>
+        private static bool IsFlowInputPort(IPort port)
+        {
+            switch (port.GetNode())
+            {
+                case CozyEditorNode cozyNode:
+                    return cozyNode.IsFlowInputPort(port.Name);
+                case CustomCozyContext cozyContext:
+                    return cozyContext.IsFlowInputPort(port.Name);
+                default:
+                    return false;
+            }
+        }
+
         private void CheckMultipleConnectionWarning(INode node, GraphLogger graphLogger)
         {
             foreach (var port in node.GetOutputPorts())

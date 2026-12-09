@@ -16,7 +16,10 @@ namespace ShaderFactory.CozyNodes.Runtime
                 { typeof(string), new StringCodec() },
                 { typeof(int), new IntCodec() },
                 { typeof(float), new FloatCodec() },
-                { typeof(bool), new BoolCodec() }
+                { typeof(bool), new BoolCodec() },
+                { typeof(UnityEngine.Vector3), new Vector3Codec() },
+                { typeof(UnityEngine.GameObject), new UnityObjectCodec(typeof(UnityEngine.GameObject)) },
+                { typeof(UnityEngine.Transform), new UnityObjectCodec(typeof(UnityEngine.Transform)) }
             };
 
         private static readonly Dictionary<CozyTypeParameterSelection, Type>
@@ -273,6 +276,52 @@ namespace ShaderFactory.CozyNodes.Runtime
             public override object Read(CozySerializedScalarValue source)
             {
                 return source.BoolValue;
+            }
+        }
+
+        private sealed class Vector3Codec : CozyScalarValueCodec
+        {
+            public override object CreateDefaultValue() => UnityEngine.Vector3.zero;
+
+            public override void Write(CozySerializedScalarValue destination, object value)
+            {
+                destination.Vector3Value = value is UnityEngine.Vector3 vector ? vector : UnityEngine.Vector3.zero;
+            }
+
+            public override object Read(CozySerializedScalarValue source)
+            {
+                return source.Vector3Value;
+            }
+        }
+
+        /// <summary>
+        /// Stores a reference to a Unity object of one exact type. References
+        /// are shared, not copied: two variables can point at the same object.
+        /// </summary>
+        private sealed class UnityObjectCodec : CozyScalarValueCodec
+        {
+            private readonly Type objectType;
+
+            public UnityObjectCodec(Type objectType)
+            {
+                this.objectType = objectType;
+            }
+
+            public override object CreateDefaultValue() => null;
+
+            public override void Write(CozySerializedScalarValue destination, object value)
+            {
+                destination.ObjectValue = value as UnityEngine.Object;
+            }
+
+            public override object Read(CozySerializedScalarValue source)
+            {
+                // Unity reports a destroyed or missing object as null; keep that
+                // and any mismatched type from reaching a node as a broken value.
+                UnityEngine.Object storedObject = source.ObjectValue;
+                return storedObject != null && objectType.IsInstanceOfType(storedObject)
+                    ? storedObject
+                    : null;
             }
         }
     }

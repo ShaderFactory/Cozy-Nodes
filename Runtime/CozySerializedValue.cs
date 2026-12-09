@@ -41,6 +41,14 @@ namespace ShaderFactory.CozyNodes.Runtime
         public float FloatValue;
         public int IntValue;
         public bool BoolValue;
+        public UnityEngine.Vector3 Vector3Value;
+
+        /// <summary>
+        /// Unity object values such as GameObject and Transform. A graph asset
+        /// can only hold project assets here (for example a prefab); a scene
+        /// object can be stored only by a scene component such as CozyManager.
+        /// </summary>
+        public UnityEngine.Object ObjectValue;
 
         internal void ClearScalarValues()
         {
@@ -48,6 +56,8 @@ namespace ShaderFactory.CozyNodes.Runtime
             FloatValue = 0f;
             IntValue = 0;
             BoolValue = false;
+            Vector3Value = UnityEngine.Vector3.zero;
+            ObjectValue = null;
         }
     }
 }

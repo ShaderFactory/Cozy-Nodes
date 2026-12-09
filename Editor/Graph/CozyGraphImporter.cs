@@ -10,7 +10,7 @@ namespace ShaderFactory.CozyNodes.Editor
 {
     // Increment this version whenever imported runtime data changes. Unity will then
     // rebuild existing .cozygraph assets instead of running stale runtime data.
-    [ScriptedImporter(44, CozyGraph.AssetExtension)]
+    [ScriptedImporter(45, CozyGraph.AssetExtension)]
     public class CozyGraphImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -215,7 +215,9 @@ namespace ShaderFactory.CozyNodes.Editor
                             runtimeBlock.NodeID,
                             flowConnection.OutputPortName),
                         flowConnection.NextNodeID,
-                        flowConnection.NextInputPortName);
+                        flowConnection.NextInputPortName,
+                        flowConnection.OutputPortID,
+                        flowConnection.NextInputPortID);
                 }
 
                 runtimeContext.Blocks.Add(runtimeBlock);
@@ -506,7 +508,9 @@ namespace ShaderFactory.CozyNodes.Editor
                     ? outputPort.Name
                     : runtimeOutputName,
                 nextNodeID,
-                connectedPort.Name);
+                connectedPort.Name,
+                outputPort.ID.ToString(),
+                connectedPort.ID.ToString());
         }
 
         private static bool TryImportEntry(

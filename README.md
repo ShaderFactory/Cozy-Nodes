@@ -408,6 +408,29 @@ Each session owns its own variables, temporary node state, waits, and subgraph
 frames. The imported graph remains shared, immutable data, so multiple sessions
 can safely run the same graph independently.
 
+A session without a GameObject can still receive scene objects. Look up the
+variable by its Blackboard name and set it before running the graph:
+
+```csharp
+if (dialogue.TryGetVariableID("Door", out string doorID))
+    dialogue.TrySetBlackboardValue(doorID, doorObject, out string error);
+dialogue.RunGraph();
+```
+
+### Setting variables in the Inspector
+
+The **Graph Manager** Inspector lists the graph's Blackboard variables. Tick a
+variable to give this manager its own value instead of the graph default. This
+is how a graph uses objects from the scene: the graph only declares a
+**GameObject** or **Transform** variable, because an asset cannot reference a
+scene object, and each Graph Manager points it at the object it needs. The same
+graph can then drive a different door in every scene.
+
+Values are matched by the variable's ID, so renaming a variable in the graph
+keeps them. A value whose variable was deleted from the graph is listed with a
+**Remove** button and is ignored meanwhile. In Play Mode the Inspector also
+shows every variable's live value.
+
 ### Runtime API boundary
 
 Game code and custom nodes should work through `CozyGraphSession`,
@@ -429,6 +452,37 @@ session and never mutates the `.cozygraph` asset.
 
 Changes a Blackboard variable for this running graph only. Connect the Blackboard variable node to **Variable** and its new value to **Value**.
 <img width="900" height="200" alt="image" src="https://github.com/ShaderFactory/Cozy-Nodes/blob/main/Documentation~/Images/image-node-setvariable.png?raw=true" />
+
+</details>
+
+<details>
+<summary>GameObject, Transform and Vector3 Nodes</summary>
+
+Point these at scene objects with a **GameObject** or **Transform** variable
+set in the Graph Manager Inspector. A GameObject can be wired straight into a
+Transform input and the other way round. Flow nodes fail with a message when
+their **Target** is empty; value nodes give an empty or zero result instead.
+
+**GameObject > Self** gives the GameObject and Transform of the Graph Manager
+running the graph. A session created in code sets `session.Owner` for this;
+otherwise Self is empty.
+
+**GameObject**: **Set Active**, **Is Active**, **Is Valid** (set and not
+destroyed), **Get Name**, **Set Name**, **Get Tag**, **Set Tag**, **Compare
+Tag**, **Get Layer**, **Set Layer** (optionally with children), **Find By
+Name**, **Find By Tag**, **Instantiate** (position, Euler rotation, optional
+parent; **Instance** gives the copy), **Destroy** (optional delay) and **Get
+Transform**.
+
+**Transform**: **Get Position** / **Set Position**, **Get Rotation** / **Set
+Rotation** (Euler angles in degrees), **Translate** and **Rotate**, each with a
+**World** or **Local** space option; **Get Scale** / **Set Scale** (local);
+**Look At**; **Get Direction** (forward, right or up); **Get Parent** / **Set
+Parent**; **Get Child Count**, **Get Child**, **Find Child**; and **Get
+GameObject**.
+
+**Utilities > Vector3**: **Make Vector3**, **Split Vector3**, **Vector3 Math**
+(add or subtract), **Scale Vector3** and **Distance**.
 
 </details>
 

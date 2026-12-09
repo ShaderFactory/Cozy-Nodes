@@ -13,6 +13,19 @@ namespace ShaderFactory.CozyNodes.Runtime
     {
         internal event Action<RuntimeCozyNode> FlowNodeExecuting;
 
+        /// <summary>
+        /// Raised when flow travels along a wire, with the node it left and the
+        /// connection it followed. Used by Editor visualization.
+        /// </summary>
+        internal event Action<RuntimeCozyNode, RuntimeFlowConnection> FlowWireFollowed;
+
+        /// <summary>
+        /// Raised with true when a flow starts waiting on a node (a timed wait or
+        /// a trigger) and with false when it stops waiting there. Used by Editor
+        /// visualization to keep a waiting node highlighted.
+        /// </summary>
+        internal event Action<RuntimeCozyNode, bool> FlowNodeWaitingChanged;
+
         private readonly CozyGraphSession session;
         private readonly List<CozyGraphScope> activeScopes =
             new List<CozyGraphScope>();
@@ -20,6 +33,12 @@ namespace ShaderFactory.CozyNodes.Runtime
             new List<CozyExecutionFlow>();
 
         private CozyGraphScope rootScope;
+
+        /// <summary>
+        /// The Blackboard values of the top-level graph. Subgraph calls have
+        /// their own child scopes and are not included.
+        /// </summary>
+        internal CozyRuntimeVariables RootVariables => rootScope?.Variables;
         private bool isCompleted;
 
         internal CozyGraphRunner(CozyGraphSession session)
@@ -186,6 +205,7 @@ namespace ShaderFactory.CozyNodes.Runtime
                     continue;
 
                 frame.IsWaiting = false;
+                FlowNodeWaitingChanged?.Invoke(frame.CurrentNode, false);
                 RunFlow(flow);
             }
         }
@@ -215,6 +235,7 @@ namespace ShaderFactory.CozyNodes.Runtime
                 frame.RemainingWaitSeconds = -1f;
                 frame.TimedWaitOutputPortName = null;
                 frame.IsWaiting = false;
+                FlowNodeWaitingChanged?.Invoke(frame.CurrentNode, false);
 
                 if (string.IsNullOrEmpty(outputPortName))
                 {
@@ -376,6 +397,7 @@ namespace ShaderFactory.CozyNodes.Runtime
                     }
 
                     frame.IsWaiting = true;
+                    FlowNodeWaitingChanged?.Invoke(frame.CurrentNode, true);
                     return;
                 }
 
@@ -464,6 +486,7 @@ namespace ShaderFactory.CozyNodes.Runtime
             if (isCall)
                 frame.ContinuationNodes.Push(callingNode);
 
+            FlowWireFollowed?.Invoke(callingNode, flowConnection);
             frame.CurrentNode = nextNode;
             frame.EnteredFlowInputName = string.IsNullOrWhiteSpace(flowConnection.NextInputPortName)
                 ? "in"
@@ -703,6 +726,9 @@ namespace ShaderFactory.CozyNodes.Runtime
 
             ActivateFlow(flow);
             CozyExecutionFrame frame = flow.ActiveFrame;
+            if (frame.IsWaiting && frame.CurrentNode != null)
+                FlowNodeWaitingChanged?.Invoke(frame.CurrentNode, false);
+
             frame.CurrentNode?.CancelFlowScope(session);
 
             while (frame.ContinuationNodes.Count > 0)

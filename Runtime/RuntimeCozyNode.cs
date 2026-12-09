@@ -232,11 +232,15 @@ namespace ShaderFactory.CozyNodes.Runtime
         /// <summary>
         /// Adds or replaces the node reached from one named flow output.
         /// The importer calls this once for every connected execution output.
+        /// The optional port IDs identify the authored wire for Editor
+        /// visualization only.
         /// </summary>
         public void RegisterFlowOutput(
             string outputPortName,
             string nextNodeID,
-            string nextInputPortName)
+            string nextInputPortName,
+            string outputPortID = null,
+            string nextInputPortID = null)
         {
             foreach (RuntimeFlowConnection connection in FlowOutputConnections)
             {
@@ -244,6 +248,8 @@ namespace ShaderFactory.CozyNodes.Runtime
                 {
                     connection.NextNodeID = nextNodeID;
                     connection.NextInputPortName = nextInputPortName;
+                    connection.OutputPortID = outputPortID;
+                    connection.NextInputPortID = nextInputPortID;
                     return;
                 }
             }
@@ -252,6 +258,8 @@ namespace ShaderFactory.CozyNodes.Runtime
             newConnection.OutputPortName = outputPortName;
             newConnection.NextNodeID = nextNodeID;
             newConnection.NextInputPortName = nextInputPortName;
+            newConnection.OutputPortID = outputPortID;
+            newConnection.NextInputPortID = nextInputPortID;
             FlowOutputConnections.Add(newConnection);
         }
 

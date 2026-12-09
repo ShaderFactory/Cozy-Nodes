@@ -16,6 +16,10 @@ namespace ShaderFactory.CozyNodes.Runtime
         private readonly Dictionary<string, RuntimeCozyVariableDefinition> definitionsByID =
             new Dictionary<string, RuntimeCozyVariableDefinition>();
 
+        // Blackboard order, so tools can list variables the way the graph does.
+        private readonly List<RuntimeCozyVariableDefinition> orderedDefinitions =
+            new List<RuntimeCozyVariableDefinition>();
+
         public CozyRuntimeVariables(List<RuntimeCozyVariableDefinition> definitions)
         {
             if (definitions == null)
@@ -37,6 +41,7 @@ namespace ShaderFactory.CozyNodes.Runtime
 
                 valuesByID[definition.VariableID] = CozyValueTypeRegistry.CloneForRuntime(defaultValue);
                 definitionsByID[definition.VariableID] = definition;
+                orderedDefinitions.Add(definition);
             }
         }
 
@@ -51,6 +56,21 @@ namespace ShaderFactory.CozyNodes.Runtime
 
             value = CozyValueTypeRegistry.CloneForRuntime(value);
             return true;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="result"/> with every variable's name and current
+        /// value in Blackboard order. Values are copies, so a caller such as an
+        /// Inspector can display them without being able to change the graph run.
+        /// </summary>
+        public void GetNamedValues(List<KeyValuePair<string, object>> result)
+        {
+            result.Clear();
+            foreach (RuntimeCozyVariableDefinition definition in orderedDefinitions)
+            {
+                TryGetValue(definition.VariableID, out object value);
+                result.Add(new KeyValuePair<string, object>(definition.Name, value));
+            }
         }
 
         /// <summary>
